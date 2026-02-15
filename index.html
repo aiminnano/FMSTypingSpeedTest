@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- displays site properly based on user's device -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap" rel="stylesheet">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+  
+  <title>Frontend Mentor | Typing Speed Test</title>
+
+  <!-- Feel free to remove these styles or customise in your own stylesheet 👍 -->
+  <style>
+    body{
+      box-sizing: border-box;
+      min-height: 100vh;
+      background-color: hsl(0, 0%, 7%);
+      font-family: "Sora", sans-serif;
+      display: grid;
+      justify-items: center;
+      align-items: start;
+      align-content: start;
+    }
+    main{
+      width: 100%;
+      max-width: 1200px;
+    }
+    header{
+      margin-top: 40px;
+      margin-bottom: 50px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .parent-container{
+      position: relative;
+    }
+    .personal-best{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: hsl(240, 3%, 46%);
+    }
+    .container{
+      display: flex;
+      color: hsl(240, 3%, 46%);
+      justify-content: space-between;
+      padding-bottom: 10px;
+    }
+    .stats{
+      display: flex;
+      gap: 15px;
+    }.c{
+      font-size: 17px;
+      color: hsl(0, 0%, 100%);
+      font-weight: 600;
+    }
+    
+    .time-n{
+      display: flex;
+      align-items: center;
+      border-left: 1px solid hsl(240, 3%, 46%);
+      padding-left: 10px;
+      gap: 10px;
+    }
+    .acc-n{
+      display: flex;
+      align-items: center;
+      border-left: 1px solid hsl(240, 3%, 46%);
+      padding-left: 10px;
+      gap: 10px;
+    }
+    .wpm-n{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .diff-mode-container{
+
+      display: flex;
+      gap: 12px;
+    }
+    .difficulty{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .diff-btns{
+      display: flex;
+      gap: 5px;
+    }
+    .mode-container{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 1px solid hsl(240, 3%, 46%);
+      padding-left: 10px;
+    }
+    .mode-btns{
+      display: flex;
+      gap: 5px;
+    }
+    .tab{
+      font: inherit;
+      font-size: 12px;
+      color: hsl(0, 0%, 100%);
+      background-color: hsl(0, 0%, 7%);
+      border: 1px solid hsl(240, 3%, 46%);
+      border-radius: 6px;
+      padding: 5px;
+      cursor: pointer;
+    }
+    .tab:not(:disabled):hover{
+      border: 1px solid hsl(214, 100%, 55%);
+      color: hsl(214, 100%, 55%);
+    }.tab:focus{
+      outline: none;
+      box-shadow: 0 0 0 2px #000, 0 0 0 4px hsl(210, 100%, 65%);
+    }
+    .tab:disabled{
+      color: hsl(240, 3%, 46%);
+    }
+    .wpm-result{
+      color: white;
+    }
+    .start-container{
+      position: fixed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%);
+      color: hsl(0, 0%, 100%);
+    }
+    .start-btn{
+      font: inherit;
+      color: hsl(0, 0%, 100%);
+      background-color: hsl(214, 100%, 55%);
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      cursor: pointer;
+    }
+    .start-btn:hover{
+      background-color: hsl(210, 100%, 65%);
+    }
+    .start-btn:focus{
+      outline: none;
+      box-shadow: 0 0 0 2px #000, 0 0 0 4px hsl(210, 100%, 65%);
+    }
+    .words-to-type{
+      position: relative;
+      z-index: 0;
+      border-top: 1px solid hsl(240, 3%, 46%);
+      color: hsl(240, 3%, 46%);
+      font-size: 38px;
+      padding-top: 30px;
+      padding-bottom: 30px;
+    }
+    
+    .blur{
+      display: flex;
+      position: absolute;
+      top: 20px;  
+      left: -20px;
+      color: white;
+      backdrop-filter: blur(8px);
+      width: 110%;
+      height: 100%;
+    }
+    .content-container{
+      position: relative;
+    }
+    .content-container.active .blur, .content-container.active .start-container{
+      display: none;
+    }
+    .restart-container.active{
+      display: flex;
+    }
+
+    .restart-container{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid hsl(240, 3%, 46%);
+      padding: 25px;
+      margin-top: 20px;
+      display: none;
+    }
+    .restart-btn{
+      display: flex;
+      align-items: center;
+      color: white;
+      background-color: hsl(0, 0%, 15%);
+      border: none;
+      border-radius: 8px;
+      gap: 8px;
+      padding: 10px;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .restart-btn:hover{
+      background-color: hsl(240, 3%, 46%);
+    }
+    .restart-icon{
+      width: 14px;
+      height: 14px;
+    }
+    .active-timer{
+      color: hsl(49, 85%, 70%);
+    }
+    
+    .attribution {
+      font-size: 11px;
+      text-align: center;
+      position: fixed;
+      bottom: 0;
+    }
+    .selected{
+      border: 1px solid hsl(214, 100%, 55%);
+      color: hsl(214, 100%, 55%);
+    }
+    .attribution a { color: hsl(228, 45%, 44%); }
+
+    .incorrect-char{
+      color: hsl(354, 63%, 57%);
+      border-bottom: 2px solid hsl(354, 63%, 57%);
+    }
+    .correct-char{
+      color: hsl(140, 63%, 57%);
+    }
+    .content-container.hidden .words-to-type {
+      display: none;
+    }
+    .content-container.hidden .input {
+      display: none;
+    }
+    .content-container.hidden .restart-container{
+      display: none;
+    }
+    .input{
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%);
+      opacity: 0;
+    }
+    
+    .result-container{
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      padding-top: 30px;
+      gap: 40px;
+    }
+    .hide-this{
+      display: none;
+    }
+    .tc-container{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }.title-container{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .tc-title{
+      color: hsl(0, 0%, 100%);
+      font-size: 24px;
+    }.tc-subt{
+      color: hsl(240, 3%, 46%);
+    }
+    .tc-result-container{
+      display: flex;
+      gap: 15px;
+    }.ratio{
+      display: flex;
+    }
+    .res{
+      border: 1.5px solid hsl(0, 0%, 15%);
+      border-radius: 8px;
+      width: 100px;
+      padding: 15px;
+      color: hsl(240, 3%, 46%);
+    }.wpm-fres{
+      color: hsl(0, 0%, 100%);
+      font-weight: 700;
+    }.acc-fres{
+      font-weight: 700;
+    }.char-fres{
+      color: hsl(140, 63%, 57%);
+      font-weight: 700;
+    }.errors{
+      color: hsl(354, 63%, 57%);
+    }
+    .red{
+      color: hsl(354, 63%, 57%);
+    }.green{
+      color: hsl(140, 63%, 57%);
+    }
+    .star-red{
+      position: absolute;
+      left: 0;
+      top: 100px;
+    }.star-yellow{
+      position: absolute;
+      right: 0;
+      top: 300px;
+    }
+    .repeat-btn{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font: inherit;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 15px;
+      cursor: pointer;
+      
+    }
+    .repeat-btn img{
+      
+      filter: invert(0%) sepia(0%) saturate(100%) hue-rotate(350deg) brightness(0%) contrast(0%);
+    }
+    .repeat-btn:hover{
+      outline: none;
+      box-shadow: 0 0 0 2px #000, 0 0 0 4px hsl(240, 1%, 59%);
+    }
+    .current-char{
+      background-color: rgba(77, 77, 77, 0.507);
+      border-radius: 3px;
+    }
+    .mobile-logo{
+      display: none;
+    }
+    .mobile-diff-container{
+      display: none;
+    }
+    @media (max-width: 375px){
+      main{
+        max-width: 375px;
+      }
+      .desktop-logo{
+        display: none;
+      }
+      .mobile-logo{
+      display: block;
+      }
+      .diff-mode-container{
+        display: none;
+      }
+      header{
+        margin: 15px 8px 40px;
+      }
+      .st{
+        flex-direction: column;
+      }
+      .stats{
+        gap: 35px;
+        padding: 0px 30px;
+      }
+      .time-n{
+        padding-left: 30px;
+      }
+      .acc-n{
+        padding-left: 30px;
+      }
+      .container{
+        flex-direction: column;
+        gap: 20px;
+      }
+      .mobile-diff-container{
+        display: flex;
+        gap: 10px;
+      }
+      .dropdown-cont{
+        position: relative;
+        display: flex;
+        width: 100%;
+      }.dropd-btn{
+        font: inherit;
+        color:white;
+        border: 1px solid hsl(240, 3%, 46%);
+        background-color: #121212;
+        width: 100%;
+        padding: 3px;
+        border-radius: 8px;
+      }
+      .diff-rad-cont{
+        position: absolute;
+        top: 30px;
+        margin-top: 5px;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        padding: 10px 0px;
+        gap: 10px;
+        color: white;
+        font-weight: 400;
+        border-radius: 10px;
+        background-color: #262626;
+        max-width: 165px;
+        width: 100%;
+        display: none;
+        transition: 
+        opacity .3s;
+        cursor: pointer;
+      }
+      .mode-rad-cont{
+        position: absolute;
+        margin-top: 5px;
+        top: 30px;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        padding: 10px 5px;
+        gap: 10px;
+        color: white;
+        font-weight: 400;
+        border-radius: 10px;
+        background-color: #262626;
+        max-width: 165px;
+        width: 100%;
+        display: none;
+        opacity: 0;
+        transition: 
+        opacity .3s;
+        cursor: pointer;
+      }
+      .bor{
+        padding-bottom: 10px;
+        border-bottom: 1px solid hsl(240, 3%, 46%);
+      }
+      input[type = "radio"]{
+        background-color: #121212;
+      }
+      .show-this{
+        opacity: 1;
+        display: flex;
+      }
+      @starting-style{
+        .show-this{
+          opacity: 0;
+        }
+      }
+      .diffbtn{
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin: 0px 10px;
+      }
+      .diff-input, .mode-input{
+        display: none;
+      }
+      .customRadioButton{
+        width: 15px; 
+        height: 15px;
+        border: 1px solid white;
+        border-radius: 50%;
+      }
+      .diff-input:checked + .customRadioButton{
+        width: 5px;
+        height: 5px;
+        border: 6px solid hsl(210, 100%, 65%);
+      }
+      .mode-input:checked + .customRadioButton{
+        width: 5px;
+        height: 5px;
+        border: 6px solid hsl(210, 100%, 65%);
+      }
+      .start-container{
+        position: absolute;
+        top: 250px;
+      }
+      .words-to-type{
+        font: 12px;
+      }
+      .star-red{
+        top: 60px;
+        left: 20px;
+        width: 20px;
+      }
+      .star-yellow{
+        top: 600px;
+        right: 20px;
+        width: 40px;
+      }
+      .result-container{ 
+        max-width: 359px;
+        width: 100%;
+      }
+      .tc-result-container{
+        flex-direction: column;
+        width: 100%;
+        align-items: center;
+      }
+      .res{
+        max-width: 320px;
+        width: 100%;
+        font-size: 20px;
+        
+      }
+      .tc-subt{
+        text-align: center;
+      }
+      .blur{
+
+        max-width: 500px;
+        top: 0;
+        left: -20px;
+      }
+      .repeat-btn{
+        position: relative;
+        font-size: 20px;
+        z-index: 1;
+      }
+      .confetti{
+        position: relative;
+        top: -100px;
+        z-index: 0;
+        max-width: 1200px;
+      }
+      .current-char{
+        scroll-margin-bottom: 400px;
+      }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo"><img src="./assets/images/logo-large.svg" alt="" class="desktop-logo"><img src="./assets/images/logo-small.svg" alt="" class="mobile-logo"></div>
+    
+    <div class="personal-best">
+      <img src="./assets/images/icon-personal-best.svg" alt="">
+      <div class="best">Personal best: <span class="wpm-result">N/A</span></div>
+    </div>
+  </header>
+  <div class="parent-container">
+    <div class="container">
+      <div class="stats">
+        <div class="wpm-n st">WPM: <span class="wpm c">0</span></div>
+        <div class="acc-n st">Accuracy: <span class="accuracy c"> 100%</span></div>
+        <div class="time-n st">Time: <span class="time c">0:60</span></div>
+      </div>
+      <div class="diff-mode-container">
+        <div class="difficulty">
+          <div>Difficulty:</div>
+          <div class="diff-btns">
+            <button class="tab diff beasy" aria-checked="false" data-difficulty="Easy">Easy</button>
+            <button class="tab diff bmedium" aria-checked="false" data-difficulty="Medium">Medium</button>
+            <button class="tab diff bhard selected" aria-checked="true" data-difficulty="Hard">Hard</button>
+          </div>
+        </div>
+        <div class="mode-container">
+          <div>Mode:</div>
+          <div class="mode-btns">
+            <button class="tab mode btn-timed" aria-checked="false" data-mode="timed">Timed (60s)</button>
+            <button class="tab mode btn-passage selected" aria-checked="true" data-mode="passage">Passage<!-- Passage --></button>
+          </div>
+        </div>
+      </div>
+      <div class="mobile-diff-container">
+        <div class="dropdown-cont">
+          <button class="dropdown-diff dropd-btn">Hard <img src="./assets/images/icon-down-arrow.svg" alt=""></button>
+          <div class="diff-rad-cont">
+            <div class="rad-easy bor">
+              
+              <label for="reasy" class="diffbtn">
+                <input type="radio" name="diff" id="reasy" data-diff="Easy" class="diff-input">
+                <div class="customRadioButton"></div>
+                Easy</label>
+            </div>
+            <div class="rad-medium bor">
+              
+              <label for="rmedium" class="diffbtn">
+                <input type="radio" name="diff" id="rmedium" data-diff="Medium" class="diff-input">
+                <div class="customRadioButton"></div>
+                Medium</label>
+            </div>
+            <div class="rad-hard">
+              
+              <label for="rhard" class="diffbtn">
+                <input type="radio" name="diff" id="rhard" data-diff="Hard" class="diff-input" checked>
+                <div class="customRadioButton"></div>
+                Hard</label>
+            </div>
+          </div>
+        </div>
+        <div class="dropdown-cont">
+          <button class="dropdown-mode dropd-btn">Passage <img src="./assets/images/icon-down-arrow.svg" alt=""></button>
+          <div class="mode-rad-cont">
+            <div class="rad-timed bor">
+              <label for="rtimed" class="diffbtn">
+                <input type="radio" name="mode" id="rtimed" data-mode="timed" class="mode-input rad-timed">
+                <div class="customRadioButton"></div>
+                Timed (60s)</label>
+            </div>
+            <div class="rad-passage">
+              <label for="rpassage" class="diffbtn">
+                <input type="radio" name="mode" id="rpassage" data-mode="passage" class="mode-input rad-passage" checked>
+                <div class="customRadioButton"></div>
+                Passage</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="content-container ">
+      <div class="words-to-type"></div>
+      <div class="blur"></div>
+
+      <div class="result-container hide-this">
+        <img src="./assets/images/pattern-star-2.svg" alt="" class="star-red star">
+        <img src="./assets/images/pattern-star-1.svg" alt="" class="star-yellow star">
+        <div class="tc-container">
+          <div><img src="./assets/images/icon-completed.svg" alt="" class="checkmark"></div>
+          <div class="title-container">
+            <div class="tc-title">Baseline Stablished</div>
+            <div class="tc-subt">You've set the bar, now the real challenge begins--time to beat it.</div>
+          </div>
+        </div>
+
+        <div class="tc-result-container">
+          <div class="wpm-result res">
+            <div class="tc-cat">WPM:</div>
+            <div class="wpm-fres"></div>
+          </div>
+
+          <div class="acc-result res">
+            <div class="tc-cat">Accuracy:</div>
+            <div class="acc-fres"></div>
+          </div> 
+
+          <div class="char-result res">
+            <div class="tc-cat">Characters</div>
+            <div class="ratio">
+              <div class="char-fres"></div>/<div class="errors"></div>
+            </div>
+          </div>
+        </div> 
+        <div class="repeat-btn-container">
+          <button class="repeat-btn">Beat this score <img src="./assets/images/icon-restart.svg" alt="" class="repeat-btn-image"></button>
+        </div>
+        <img src="./assets/images/pattern-confetti.svg" alt="" class="confetti hide-this">
+      </div>
+
+      <div class="start-container">
+        <div><button class="start-btn">Start Typing Test</button></div>
+        <span class="st-text">Or click the text and start typing</span>
+      </div>
+      <textarea class="input" oninput="processCurrentText()"></textarea>
+    </div>
+    <div class="restart-container">
+      <div class="restart-btn-container">
+        <button class="restart-btn">Restart Test<img src="./assets/images/icon-restart.svg" alt="" class="restart-icon"></button>
+      </div>
+    </div>
+  </div>
+</main>
+
+
+
+  
+    <!-- Test Complete Start 
+  
+    Test Complete!
+    Solid run. Keep pushing to beat your high score.
+
+    WPM: 
+    Accuracy: 
+    Characters: 
+
+    Go Again
+  
+   Test Complete End -->
+
+  <div class="attribution">
+    Challenge by <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>. 
+    Coded by <a href="#">Your Name Here</a>.
+  </div>
+  <script src="./main.js" ></script>
+</body>
+</html>
